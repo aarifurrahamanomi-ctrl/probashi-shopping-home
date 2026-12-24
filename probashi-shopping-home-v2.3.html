@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Probashi Shopping Home</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:system-ui,"Noto Sans Bengali",sans-serif;margin:0;background:#f3f8f4;color:#183326}
+header{background:#147a45;color:white;padding:22px}
+main{max-width:750px;margin:20px auto;padding:0 14px}
+.card{background:white;border:1px solid #dce9df;border-radius:14px;padding:18px;margin-bottom:16px}
+h1{font-size:22px}
+label{display:block;margin:12px 0 5px;font-weight:bold}
+input,select,textarea{width:100%;padding:12px;border:1px solid #bdcfc2;border-radius:9px;font:inherit}
+textarea{min-height:100px}
+button{background:#147a45;color:white;border:0;border-radius:9px;padding:12px;font-weight:bold;margin-top:12px;cursor:pointer}
+button:disabled{opacity:.5}
+.full{width:100%}
+.note{background:#edf8f1;padding:12px;border-radius:9px;font-size:14px}
+.order{border:1px solid #ddd;padding:12px;border-radius:10px;margin:12px 0}
+.small{font-size:13px;color:#555}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+<b>🛍️ Probashi Shopping Home</b>
+<div>প্রবাসে থেকেও পরিবারের বাজার পৌঁছে দিন ঘরে</div>
+</header>
+
+<main>
+<section class="card">
+<h1>বাজারের অর্ডার দিন</h1>
+<p class="note">সেবা এলাকা: রফিকপুর (৫, ৬, ৭ নং ওয়ার্ড), লাউতলী (৮ নং ওয়ার্ড), শিবপুর (৯ নং ওয়ার্ড)।</p>
+
+<form id="orderForm">
+<label>আপনার নাম *</label>
+<input id="name" required maxlength="70">
+
+<label>মোবাইল নম্বর *</label>
+<input id="phone" required maxlength="20" inputmode="tel">
+
+<label>এলাকা *</label>
+<select id="area" required>
+<option value="">এলাকা বাছুন</option>
+<option>রফিকপুর</option>
+<option>লাউতলী</option>
+<option>শিবপুর</option>
+</select>
+
+<label>ওয়ার্ড *</label>
+<select id="ward" required>
+<option value="">আগে এলাকা বাছুন</option>
+</select>
+
+<label>বাড়ির ঠিকানা *</label>
+<input id="address" required maxlength="250">
+
+<label>কী কী বাজার লাগবে? *</label>
+<textarea id="items" required maxlength="3000" placeholder="যেমন: চাল ৫ কেজি, তেল ২ লিটার"></textarea>
+
+<label>ডেলিভারির সময়</label>
+<select id="delivery">
+<option>যত দ্রুত সম্ভব</option>
+<option>সকালে</option>
+<option>দুপুরে</option>
+<option>বিকেলে</option>
+<option>সন্ধ্যায়</option>
+</select>
+
+<button class="full" id="sendBtn">অর্ডার পাঠান</button>
+<p id="msg"></p>
+</form>
+</section>
+
+<section class="card">
+<h2>🔐 অ্যাডমিন প্যানেল</h2>
+<p class="small">শুধু অনুমোদিত অ্যাডমিন Gmail দিয়ে লগইন করুন।</p>
+<button id="loginBtn" class="full">Google দিয়ে লগইন</button>
+<button id="logoutBtn" class="full hidden">লগআউট</button>
+<p id="adminMsg"></p>
+<div id="dashboard" class="hidden">
+<h3>📦 সব অর্ডার</h3>
+<div id="orders">লোড হচ্ছে...</div>
+</div>
+</section>
+</main>
+
+<script type="module">
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+
+import {
+getFirestore, collection, addDoc, serverTimestamp,
+query, orderBy, onSnapshot, doc, updateDoc
+} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+import {
+getAuth, GoogleAuthProvider, signInWithRedirect,
+getRedirectResult, onAuthStateChanged, signOut
+} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+
+const firebaseConfig = {
+apiKey:"AIzaSyAfUE2M4XKv8bO1r-MsDIYWNnJQ_MGanVM",
+authDomain:"probashi-shopping-home.firebaseapp.com",
+projectId:"probashi-shopping-home",
+storageBucket:"probashi-shopping-home.firebasestorage.app",
+messagingSenderId:"1061223363281",
+appId:"1:1061223363281:web:18f61e7150aa193ddecbf0",
+measurementId:"G-CBNGX59Z4D"
+};
+
+const app=initializeApp(firebaseConfig);
+const db=getFirestore(app);
+const auth=getAuth(app);
+const provider=new GoogleAuthProvider();
+
+const ADMIN="aarifurrahamomi@gmail.com";
+
+const areas={
+"রফিকপুর":["৫ নং ওয়ার্ড","৬ নং ওয়ার্ড","৭ নং ওয়ার্ড"],
+"লাউতলী":["৮ নং ওয়ার্ড"],
+"শিবপুর":["৯ নং ওয়ার্ড"]
+};
+
+const $=id=>document.getElementById(id);
+
+$("area").addEventListener("change",()=>{
+$("ward").innerHTML='<option value="">ওয়ার্ড বাছুন</option>';
+(areas[$("area").value]||[]).forEach(w=>{
+$("ward").add(new Option(w,w));
+});
+});
+
+$("orderForm").addEventListener("submit",async e=>{
+e.preventDefault();
+const btn=$("sendBtn");
+btn.disabled=true;
+$("msg").textContent="অর্ডার পাঠানো হচ্ছে...";
+
+try{
+await addDoc(collection(db,"orders"),{
+customerName:$("name").value.trim(),
+phone:$("phone").value.trim(),
+area:$("area").value,
+ward:$("ward").value,
+address:$("address").value.trim(),
+items:$("items").value.trim(),
+delivery:$("delivery").value,
+status:"নতুন",
+createdAt:serverTimestamp()
+});
+$("msg").textContent="✅ অর্ডার পাঠানো হয়েছে। ধন্যবাদ!";
+$("orderForm").reset();
+$("ward").innerHTML='<option value="">আগে এলাকা বাছুন</option>';
+}catch(err){
+console.error(err);
+$("msg").textContent="অর্ডার পাঠানো যায়নি। Firebase Rules ও সংযোগ পরীক্ষা করুন।";
+}finally{
+btn.disabled=false;
+}
+});
+
+$("loginBtn").addEventListener("click",async()=>{
+try{
+await signInWithRedirect(auth,provider);
+}catch(err){
+$("adminMsg").textContent="লগইন করা যায়নি: "+err.message;
+}
+});
+
+$("logoutBtn").addEventListener("click",()=>signOut(auth));
+
+onAuthStateChanged(auth,user=>{
+if(user && user.email===ADMIN && user.emailVerified){
+$("dashboard").classList.remove("hidden");
+$("loginBtn").classList.add("hidden");
+$("logoutBtn").classList.remove("hidden");
+$("adminMsg").textContent="অ্যাডমিন লগইন সফল হয়েছে।";
+loadOrders();
+}else{
+$("dashboard").classList.add("hidden");
+$("loginBtn").classList.remove("hidden");
+$("logoutBtn").classList.add("hidden");
+if(user){
+$("adminMsg").textContent="এই Gmail অ্যাডমিন হিসেবে অনুমোদিত নয়।";
+}else{
+$("adminMsg").textContent="";
+}
+}
+});
+
+let unsubscribe=null;
+
+function loadOrders(){
+if(unsubscribe) unsubscribe();
+
+const q=query(collection(db,"orders"),orderBy("createdAt","desc"));
+
+unsubscribe=onSnapshot(q,snapshot=>{
+$("orders").innerHTML="";
+
+if(snapshot.empty){
+$("orders").textContent="এখনো কোনো অর্ডার নেই।";
+return;
+}
+
+snapshot.forEach(orderDoc=>{
+const o=orderDoc.data();
+const id=orderDoc.id;
+
+const div=document.createElement("div");
+div.className="order";
+
+const title=document.createElement("h3");
+title.textContent="অর্ডার: "+o.customerName;
+
+const details=document.createElement("p");
+details.style.whiteSpace="pre-wrap";
+details.textContent=
+"মোবাইল: "+o.phone+
+"\nএলাকা: "+o.area+
+"\nওয়ার্ড: "+o.ward+
+"\nঠিকানা: "+o.address+
+"\nবাজার: "+o.items+
+"\nসময়: "+o.delivery+
+"\nঅবস্থা: "+o.status;
+
+div.append(title,details);
+
+const purchase=makeInput("বাজার খরচ (টাকা)",o.purchaseCost);
+const transport=makeInput("ডেলিভারি খরচ (টাকা)",o.deliveryCost);
+const total=makeInput("কাস্টমারের মোট টাকা (টাকা)",o.customerTotal);
+
+const profit=document.createElement("p");
+profit.style.fontWeight="bold";
+
+function calculate(){
+const p=Number(purchase.value)||0;
+const d=Number(transport.value)||0;
+const t=Number(total.value)||0;
+profit.textContent="লাভ: "+(t-p-d)+" টাকা";
+}
+[purchase,transport,total].forEach(x=>x.addEventListener("input",calculate));
+calculate();
+
+const save=document.createElement("button");
+save.textContent="খরচ ও লাভ সংরক্ষণ";
+save.className="full";
+save.onclick=async()=>{
+try{
+const p=Number(purchase.value)||0;
+const d=Number(transport.value)||0;
+const t=Number(total.value)||0;
+await updateDoc(doc(db,"orders",id),{
+purchaseCost:p,
+deliveryCost:d,
+customerTotal:t,
+profit:t-p-d
+});
+alert("হিসাব সংরক্ষণ হয়েছে।");
+}catch(err){
+alert("সংরক্ষণ হয়নি: "+err.message);
+}
+};
+
+const delivered=document.createElement("button");
+delivered.textContent="✅ ডেলিভারি সম্পন্ন";
+delivered.className="full";
+delivered.onclick=async()=>{
+try{
+await updateDoc(doc(db,"orders",id),{status:"ডেলিভারি সম্পন্ন"});
+alert("ডেলিভারি সম্পন্ন হয়েছে।");
+}catch(err){
+alert("আপডেট হয়নি: "+err.message);
+}
+};
+
+div.append(
+purchase,transport,total,profit,save,delivered
+);
+$("orders").append(div);
+});
+},err=>{
+$("orders").textContent="অর্ডার লোড হয়নি: "+err.message;
+});
+}
+
+function makeInput(placeholder,value){
+const input=document.createElement("input");
+input.type="number";
+input.min="0";
+input.placeholder=placeholder;
+input.value=value??"";
+input.style.marginTop="8px";
+return input;
+}
+
+</script>
+</body>
+</html>
