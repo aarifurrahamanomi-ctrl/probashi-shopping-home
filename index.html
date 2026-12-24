@@ -1,7 +1,322 @@
-<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Probashi Shopping Home</title><style>
-body{font-family:system-ui,"Noto Sans Bengali",sans-serif;margin:0;background:#f3f8f4;color:#183326}header{background:#147a45;color:white;padding:24px}main{max-width:700px;margin:18px auto;padding:0 14px}.card{background:white;border:1px solid #dce9df;border-radius:15px;padding:18px;margin-bottom:16px}h1{font-size:22px}label{display:block;margin:12px 0 5px;font-weight:650}input,select,textarea{width:100%;box-sizing:border-box;padding:12px;border:1px solid #bdcfc2;border-radius:9px;font:inherit}textarea{min-height:100px}button{background:#147a45;color:white;border:0;border-radius:9px;padding:13px;font-weight:bold;width:100%;margin-top:14px}.note{background:#edf8f1;padding:12px;border-radius:9px;font-size:14px}</style></head><body><header><b>🛍️ Probashi Shopping Home</b><div>প্রবাসে থেকেও পরিবারের বাজার পৌঁছে দিন ঘরে</div></header><main><section class="card"><h1>বাজারের অর্ডার দিন</h1><p class="note">সেবা এলাকা: রফিকপুর (৫, ৬, ৭ নং ওয়ার্ড), লাউতলী (৮ নং ওয়ার্ড), শিবপুর (৯ নং ওয়ার্ড)।</p><form id="order"><label>আপনার নাম *</label><input id="name" required maxlength="70"><label>মোবাইল নম্বর *</label><input id="phone" required maxlength="20" inputmode="tel"><label>এলাকা *</label><select id="area" required><option value="">বাছুন</option><option>রফিকপুর</option><option>লাউতলী</option><option>শিবপুর</option></select><label>ওয়ার্ড *</label><select id="ward" required><option value="">আগে এলাকা বাছুন</option></select><label>বাড়ির ঠিকানা *</label><input id="address" required maxlength="250"><label>কী কী বাজার লাগবে? *</label><textarea id="items" required maxlength="3000"></textarea><label>ডেলিভারির সময়</label><select id="delivery"><option>যত দ্রুত সম্ভব</option><option>সকালে</option><option>দুপুরে</option><option>বিকেলে</option><option>সন্ধ্যায়</option></select><button>অর্ডার পাঠান</button><p id="msg"></p></form></section><section class="card"><h2>অ্যাডমিন প্যানেল</h2><p>অ্যাডমিন লগইন ও অর্ডার ব্যবস্থাপনা পরের ধাপে যুক্ত হবে।</p></section></main><script type="module">
-import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";import{getFirestore,collection,addDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
-const app=initializeApp({apiKey:"AIzaSyAfUE2M4XKv8bO1r-MsDIYWNnJQ_MGanVM",authDomain:"probashi-shopping-home.firebaseapp.com",projectId:"probashi-shopping-home",storageBucket:"probashi-shopping-home.firebasestorage.app",messagingSenderId:"1061223363281",appId:"1:1061223363281:web:18f61e7150aa193ddecbf0"});const db=getFirestore(app);
-const areas={"রফিকপুর":["৫ নং ওয়ার্ড","৬ নং ওয়ার্ড","৭ নং ওয়ার্ড"],"লাউতলী":["৮ নং ওয়ার্ড"],"শিবপুর":["৯ নং ওয়ার্ড"]};area.onchange=()=>{ward.innerHTML='<option value="">ওয়ার্ড বাছুন</option>';(areas[area.value]||[]).forEach(x=>ward.add(new Option(x,x)))};
-order.onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{await addDoc(collection(db,"orders"),{customerName:name.value.trim(),phone:phone.value.trim(),area:area.value,ward:ward.value,address:address.value.trim(),items:items.value.trim(),delivery:delivery.value,status:"নতুন",createdAt:serverTimestamp()});msg.textContent="অর্ডার পাঠানো হয়েছে। ধন্যবাদ!";order.reset();ward.innerHTML='<option value="">আগে এলাকা বাছুন</option>'}catch(err){msg.textContent="এখনো Firebase Rules/সংযোগ সেটআপ বাকি, তাই অর্ডার পাঠানো যায়নি।"}finally{b.disabled=false}};
-</script></body></html>
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Probashi Shopping Home</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:system-ui,"Noto Sans Bengali",sans-serif;margin:0;background:#f3f8f4;color:#183326}
+header{background:#147a45;color:white;padding:24px}
+main{max-width:750px;margin:20px auto;padding:0 14px}
+.card{background:white;border:1px solid #dce9df;border-radius:15px;padding:18px;margin-bottom:16px}
+h1{font-size:22px}
+label{display:block;margin:12px 0 5px;font-weight:650}
+input,select,textarea{width:100%;padding:12px;border:1px solid #bdcfc2;border-radius:9px;font:inherit}
+textarea{min-height:90px}
+button{background:#147a45;color:white;border:0;border-radius:9px;padding:12px;font-weight:bold;width:100%;margin-top:12px}
+button:disabled{opacity:.5}
+.note{background:#edf8f1;padding:12px;border-radius:9px;font-size:14px}
+.order{border:1px solid #dce9df;border-radius:12px;padding:14px;margin:14px 0}
+.small{font-size:13px;color:#52665a}
+.danger{background:#a52b2b}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<header>
+<b>🛍️ Probashi Shopping Home</b>
+<div>প্রবাসে থেকেও পরিবারের বাজার পৌঁছে দিন ঘরে</div>
+</header>
+
+<main>
+<section class="card">
+<h1>বাজারের অর্ডার দিন</h1>
+<p class="note">সেবা এলাকা: রফিকপুর (৫, ৬, ৭ নং ওয়ার্ড), লাউতলী (৮ নং ওয়ার্ড), শিবপুর (৯ নং ওয়ার্ড)।</p>
+
+<form id="orderForm">
+<label>আপনার নাম *</label>
+<input id="name" required minlength="2" maxlength="70">
+
+<label>মোবাইল নম্বর *</label>
+<input id="phone" required minlength="7" maxlength="20" inputmode="tel">
+
+<label>এলাকা *</label>
+<select id="area" required>
+<option value="">বাছুন</option>
+<option>রফিকপুর</option>
+<option>লাউতলী</option>
+<option>শিবপুর</option>
+</select>
+
+<label>ওয়ার্ড *</label>
+<select id="ward" required>
+<option value="">আগে এলাকা বাছুন</option>
+</select>
+
+<label>বাড়ির ঠিকানা *</label>
+<input id="address" required minlength="3" maxlength="250">
+
+<label>কী কী বাজার লাগবে? *</label>
+<textarea id="items" required minlength="2" maxlength="3000" placeholder="যেমন: চাল ৫ কেজি, তেল ২ লিটার"></textarea>
+
+<label>ডেলিভারির সময়</label>
+<select id="delivery">
+<option>যত দ্রুত সম্ভব</option>
+<option>সকালে</option>
+<option>দুপুরে</option>
+<option>বিকেলে</option>
+<option>সন্ধ্যায়</option>
+</select>
+
+<button id="orderBtn" type="submit">অর্ডার পাঠান</button>
+<p id="msg"></p>
+</form>
+</section>
+
+<section class="card">
+<h2>অ্যাডমিন প্যানেল</h2>
+<p class="small">শুধু অনুমোদিত অ্যাডমিন লগইন করতে পারবেন।</p>
+<button id="loginBtn" type="button">Google দিয়ে অ্যাডমিন লগইন</button>
+<button id="logoutBtn" class="danger hidden" type="button">লগআউট</button>
+<p id="adminMsg"></p>
+<div id="dashboard" class="hidden">
+<h3>📋 অর্ডার তালিকা</h3>
+<div id="ordersList">অর্ডার লোড হচ্ছে...</div>
+</div>
+</section>
+</main>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import {
+getFirestore,collection,addDoc,serverTimestamp,
+onSnapshot,query,orderBy,doc,updateDoc
+} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+import {
+getAuth,GoogleAuthProvider,signInWithRedirect,
+getRedirectResult,onAuthStateChanged,signOut
+} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+
+const firebaseConfig={
+apiKey:"AIzaSyAfUE2M4XKv8bO1r-MsDIYWNnJQ_MGanVM",
+authDomain:"probashi-shopping-home.firebaseapp.com",
+projectId:"probashi-shopping-home",
+storageBucket:"probashi-shopping-home.firebasestorage.app",
+messagingSenderId:"1061223363281",
+appId:"1:1061223363281:web:18f61e7150aa193ddecbf0"
+};
+
+const ADMIN="aarifurrahamomi@gmail.com";
+const app=initializeApp(firebaseConfig);
+const db=getFirestore(app);
+const auth=getAuth(app);
+const provider=new GoogleAuthProvider();
+const $=id=>document.getElementById(id);
+
+const areas={
+"রফিকপুর":["৫ নং ওয়ার্ড","৬ নং ওয়ার্ড","৭ নং ওয়ার্ড"],
+"লাউতলী":["৮ নং ওয়ার্ড"],
+"শিবপুর":["৯ নং ওয়ার্ড"]
+};
+
+$("area").addEventListener("change",()=>{
+const ward=$("ward");
+ward.innerHTML='<option value="">ওয়ার্ড বাছুন</option>';
+(areas[$("area").value]||[]).forEach(w=>ward.add(new Option(w,w)));
+});
+
+$("orderForm").addEventListener("submit",async e=>{
+e.preventDefault();
+const btn=$("orderBtn");
+btn.disabled=true;
+$("msg").textContent="অর্ডার পাঠানো হচ্ছে...";
+
+try{
+await addDoc(collection(db,"orders"),{
+customerName:$("name").value.trim(),
+phone:$("phone").value.trim(),
+area:$("area").value,
+ward:$("ward").value,
+address:$("address").value.trim(),
+items:$("items").value.trim(),
+delivery:$("delivery").value,
+status:"নতুন",
+createdAt:serverTimestamp()
+});
+$("msg").textContent="✅ অর্ডার পাঠানো হয়েছে। ধন্যবাদ!";
+$("orderForm").reset();
+$("ward").innerHTML='<option value="">আগে এলাকা বাছুন</option>';
+}catch(error){
+console.error(error);
+$("msg").textContent="অর্ডার পাঠানো যায়নি। Firebase Rules বা ইন্টারনেট পরীক্ষা করুন।";
+}finally{
+btn.disabled=false;
+}
+});
+
+$("loginBtn").addEventListener("click",async()=>{
+try{
+$("adminMsg").textContent="Google লগইন চালু হচ্ছে...";
+await signInWithRedirect(auth,provider);
+}catch(error){
+console.error(error);
+$("adminMsg").textContent="লগইন সমস্যা: "+error.message;
+}
+});
+
+$("logoutBtn").addEventListener("click",async()=>{
+await signOut(auth);
+});
+
+try{
+await getRedirectResult(auth);
+}catch(error){
+console.error(error);
+$("adminMsg").textContent="লগইন সমস্যা: "+error.message;
+}
+
+let stopOrdersListener=null;
+
+onAuthStateChanged(auth,user=>{
+if(stopOrdersListener){
+stopOrdersListener();
+stopOrdersListener=null;
+}
+
+if(user && user.email===ADMIN && user.emailVerified){
+$("loginBtn").classList.add("hidden");
+$("logoutBtn").classList.remove("hidden");
+$("dashboard").classList.remove("hidden");
+$("adminMsg").textContent="অ্যাডমিন লগইন সফল হয়েছে।";
+
+const q=query(collection(db,"orders"),orderBy("createdAt","desc"));
+
+stopOrdersListener=onSnapshot(q,snapshot=>{
+const list=$("ordersList");
+list.replaceChildren();
+
+if(snapshot.empty){
+list.textContent="এখনো কোনো অর্ডার আসেনি।";
+return;
+}
+
+snapshot.forEach(orderDoc=>{
+const d=orderDoc.data();
+const id=orderDoc.id;
+const box=document.createElement("div");
+box.className="order";
+
+const heading=document.createElement("h3");
+heading.textContent="অর্ডার: "+(d.customerName||"");
+box.appendChild(heading);
+
+[
+"মোবাইল: "+(d.phone||""),
+"এলাকা: "+(d.area||"")+" | "+(d.ward||""),
+"ঠিকানা: "+(d.address||""),
+"বাজার: "+(d.items||""),
+"ডেলিভারি সময়: "+(d.delivery||""),
+"স্ট্যাটাস: "+(d.status||"")
+].forEach(t=>{
+const p=document.createElement("p");
+p.textContent=t;
+box.appendChild(p);
+});
+
+function addMoneyField(labelText,value){
+const label=document.createElement("label");
+label.textContent=labelText;
+const input=document.createElement("input");
+input.type="number";
+input.min="0";
+input.step="0.01";
+input.value=value??"";
+box.appendChild(label);
+box.appendChild(input);
+return input;
+}
+
+const purchase=addMoneyField("বাজার কেনার খরচ (টাকা)",d.purchaseCost);
+const deliveryCost=addMoneyField("ডেলিভারি খরচ (টাকা)",d.deliveryCost);
+const customerTotal=addMoneyField("কাস্টমারের কাছ থেকে মোট টাকা (টাকা)",d.customerTotal);
+
+const profit=document.createElement("p");
+profit.style.fontWeight="bold";
+box.appendChild(profit);
+
+function calculateProfit(){
+const result=(Number(customerTotal.value)||0)
+-(Number(purchase.value)||0)
+-(Number(deliveryCost.value)||0);
+profit.textContent="লাভ: "+result.toFixed(2)+" টাকা";
+}
+
+[purchase,deliveryCost,customerTotal].forEach(input=>{
+input.addEventListener("input",calculateProfit);
+});
+calculateProfit();
+
+const saveButton=document.createElement("button");
+saveButton.textContent="খরচ ও হিসাব সংরক্ষণ";
+saveButton.addEventListener("click",async()=>{
+saveButton.disabled=true;
+try{
+const a=Number(purchase.value)||0;
+const b=Number(deliveryCost.value)||0;
+const c=Number(customerTotal.value)||0;
+await updateDoc(doc(db,"orders",id),{
+purchaseCost:a,
+deliveryCost:b,
+customerTotal:c,
+profit:c-a-b
+});
+saveButton.textContent="✅ সংরক্ষিত";
+}catch(error){
+console.error(error);
+alert("সংরক্ষণ করা যায়নি: "+error.message);
+saveButton.textContent="খরচ ও হিসাব সংরক্ষণ";
+}finally{
+saveButton.disabled=false;
+}
+});
+box.appendChild(saveButton);
+
+const deliveredButton=document.createElement("button");
+deliveredButton.textContent="ডেলিভারি সম্পন্ন করুন";
+deliveredButton.addEventListener("click",async()=>{
+deliveredButton.disabled=true;
+try{
+await updateDoc(doc(db,"orders",id),{status:"ডেলিভারি সম্পন্ন"});
+}catch(error){
+alert("স্ট্যাটাস পরিবর্তন করা যায়নি: "+error.message);
+}finally{
+deliveredButton.disabled=false;
+}
+});
+box.appendChild(deliveredButton);
+
+list.appendChild(box);
+});
+},error=>{
+console.error(error);
+$("ordersList").textContent="অর্ডার লোড করা যায়নি: "+error.message;
+});
+
+}else{
+$("loginBtn").classList.remove("hidden");
+$("logoutBtn").classList.add("hidden");
+$("dashboard").classList.add("hidden");
+
+if(user){
+$("adminMsg").textContent="এই Google অ্যাকাউন্টটি অ্যাডমিন নয়।";
+signOut(auth);
+}
+}
+});
+</script>
+</body>
+</html>
