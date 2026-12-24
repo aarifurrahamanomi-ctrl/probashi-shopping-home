@@ -1,0 +1,22 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function isAdmin() {
+   return request.auth != null
+    && request.auth.token.email == "aarifurrahamanomi@gmail.com"
+    && request.auth.token.email_verified == true;
+  }
+  match /orders/{id} {
+   allow create: if request.resource.data.keys().hasOnly(["customerName","phone","area","ward","address","items","delivery","status","createdAt"])
+    && request.resource.data.customerName is string && request.resource.data.customerName.size() >= 2 && request.resource.data.customerName.size() <= 70
+    && request.resource.data.phone is string && request.resource.data.phone.size() >= 7 && request.resource.data.phone.size() <= 20
+    && request.resource.data.area in ["রফিকপুর","লাউতলী","শিবপুর"]
+    && request.resource.data.ward in ["৫ নং ওয়ার্ড","৬ নং ওয়ার্ড","৭ নং ওয়ার্ড","৮ নং ওয়ার্ড","৯ নং ওয়ার্ড"]
+    && request.resource.data.address is string && request.resource.data.address.size() >= 3 && request.resource.data.address.size() <= 250
+    && request.resource.data.items is string && request.resource.data.items.size() >= 2 && request.resource.data.items.size() <= 3000
+    && request.resource.data.delivery in ["যত দ্রুত সম্ভব","সকালে","দুপুরে","বিকেলে","সন্ধ্যায়"]
+    && request.resource.data.status == "নতুন" && request.resource.data.createdAt == request.time;
+   allow read, update, delete: if isAdmin();
+  }
+ }
+}
