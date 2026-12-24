@@ -1,11 +1,19 @@
-Probashi Shopping Home - corrected root layout
+Probashi Shopping Home PWA package
 
-Files are arranged for the current GitHub repository where index.html is at the root:
-- index.html: customer order page
-- firebase.json: Hosting public directory is the repository root
-- firestore.rules: restricted customer order creation and admin-only order access
+Files:
+- index.html: your supplied site with PWA manifest, install prompt, and service-worker registration added.
+- manifest.json: install metadata.
+- service-worker.js: app-shell cache and network-first navigation fallback.
+- icons/: 192px and 512px app icons.
+
+Deployment:
+1. Replace the repository's index.html with this index.html.
+2. Upload manifest.json, service-worker.js, and the icons folder to the same repository root.
+3. Commit/push to GitHub Pages.
+4. Open the HTTPS website in Chrome on Android; use the browser menu > Install app / Add to Home screen.
 
 Important:
-This is not deployed. Firebase Firestore currently uses deny-all rules until the rules in this file are safely published. Do not publish the website or expect orders to work until Firebase rules are deployed and tested. The admin panel is not implemented yet.
-
-Deployment using Firebase CLI normally requires a computer or a cloud development environment.
+- Firebase order/tracking/admin logic is retained from the supplied HTML.
+- Offline support is limited to opening the app shell. Firebase order submission, tracking, and admin operations still require internet.
+- Test Firestore rules against the current HTML fields before using live orders.
+- The app package is not an APK/AAB. For Play Store publishing later, wrap this PWA as an Android Trusted Web Activity and generate a signed AAB.
