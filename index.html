@@ -1,44 +1,32 @@
 
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Probashi Shopping Home</title>
-
 <style>
 *{box-sizing:border-box}
-body{
- font-family:system-ui,"Noto Sans Bengali",sans-serif;
- margin:0;background:#f3f8f4;color:#183326
-}
+body{font-family:system-ui,"Noto Sans Bengali",sans-serif;margin:0;background:#f3f8f4;color:#183326}
 header{background:#147a45;color:white;padding:24px}
 main{max-width:750px;margin:20px auto;padding:0 14px}
-.card{
- background:white;border:1px solid #dce9df;
- border-radius:15px;padding:18px;margin-bottom:16px
-}
+.card{background:white;border:1px solid #dce9df;border-radius:15px;padding:18px;margin-bottom:16px}
 h1{font-size:22px}
 label{display:block;margin:12px 0 5px;font-weight:650}
-input,select,textarea{
- width:100%;padding:12px;border:1px solid #bdcfc2;
- border-radius:9px;font:inherit
-}
+input,select,textarea{width:100%;padding:12px;border:1px solid #bdcfc2;border-radius:9px;font:inherit}
 textarea{min-height:90px}
-button{
- background:#147a45;color:white;border:0;
- border-radius:9px;padding:12px;font-weight:bold;
- width:100%;margin-top:12px
-}
+button{background:#147a45;color:white;border:0;border-radius:9px;padding:12px;font-weight:bold;width:100%;margin-top:12px}
 button:disabled{opacity:.5}
 .note{background:#edf8f1;padding:12px;border-radius:9px;font-size:14px}
-.order{border:1px solid #dce9df;border-radius:12px;padding:14px;margin:14px 0}
+.order{border:1px solid #dce9df;border-radius:12px;padding:14px;margin:14px 0;overflow-wrap:anywhere}
 .small{font-size:13px;color:#52665a}
 .danger{background:#a52b2b}
 .hidden{display:none}
+.success{color:#147a45;font-weight:bold}
+hr{border:0;border-top:1px solid #e0e9e2;margin:16px 0}
 </style>
 </head>
-
 <body>
 
 <header>
@@ -50,14 +38,12 @@ button:disabled{opacity:.5}
 
 <section class="card">
 <h1>বাজারের অর্ডার দিন</h1>
-
 <p class="note">
 সেবা এলাকা: রফিকপুর (৫, ৬, ৭ নং ওয়ার্ড),
 লাউতলী (৮ নং ওয়ার্ড), শিবপুর (৯ নং ওয়ার্ড)।
 </p>
 
 <form id="orderForm">
-
 <label>আপনার নাম *</label>
 <input id="name" required minlength="2" maxlength="70">
 
@@ -95,62 +81,47 @@ placeholder="যেমন: চাল ৫ কেজি, তেল ২ লিট�
 
 <button id="orderBtn" type="submit">অর্ডার পাঠান</button>
 <p id="msg"></p>
-
 </form>
 </section>
 
 <section class="card">
+<h2>🔎 অর্ডার ট্র্যাক করুন</h2>
+<p class="small">অর্ডার করার পর পাওয়া ট্র্যাকিং কোড লিখুন।</p>
+<label>ট্র্যাকিং কোড</label>
+<input id="trackCode" placeholder="আপনার ট্র্যাকিং কোড">
+<button id="trackBtn" type="button">অর্ডার দেখুন</button>
+<div id="trackResult"></div>
+</section>
 
+<section class="card">
 <h2>অ্যাডমিন প্যানেল</h2>
 <p class="small">শুধু অনুমোদিত অ্যাডমিন লগইন করতে পারবেন।</p>
-
-<button id="loginBtn" type="button">
-Google দিয়ে অ্যাডমিন লগইন
-</button>
-
-<button id="logoutBtn" class="danger hidden" type="button">
-লগআউট
-</button>
-
+<button id="loginBtn" type="button">Google দিয়ে অ্যাডমিন লগইন</button>
+<button id="logoutBtn" class="danger hidden" type="button">লগআউট</button>
 <p id="adminMsg"></p>
 
 <div id="dashboard" class="hidden">
 <h3>📋 অর্ডার তালিকা</h3>
 <div id="ordersList">অর্ডার লোড হচ্ছে...</div>
 </div>
-
 </section>
+
 </main>
 
 <script type="module">
-
-import {initializeApp} from
-"https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 
 import {
- getFirestore,
- collection,
- addDoc,
- serverTimestamp,
- onSnapshot,
- query,
- orderBy,
- doc,
- updateDoc
-} from
-"https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+ getFirestore,collection,addDoc,serverTimestamp,
+ onSnapshot,query,orderBy,doc,updateDoc,
+ setDoc,getDoc
+} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 import {
- getAuth,
- GoogleAuthProvider,
- signInWithPopup,
- setPersistence,
- browserLocalPersistence,
- onAuthStateChanged,
- signOut
-} from
-"https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
-
+ getAuth,GoogleAuthProvider,signInWithPopup,
+ setPersistence,browserLocalPersistence,
+ onAuthStateChanged,signOut
+} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 
 const firebaseConfig={
  apiKey:"AIzaSyAfUE2M4XKv8bO1r-MsDIYWNnJQ_MGanVM",
@@ -162,20 +133,12 @@ const firebaseConfig={
 };
 
 const ADMIN="aarifurrahamanomi@gmail.com";
-
 const app=initializeApp(firebaseConfig);
 const db=getFirestore(app);
 const auth=getAuth(app);
 const provider=new GoogleAuthProvider();
-
-provider.setCustomParameters({
- prompt:"select_account"
-});
-
+provider.setCustomParameters({prompt:"select_account"});
 const $=id=>document.getElementById(id);
-
-
-// এলাকার ওয়ার্ড
 
 const areas={
  "রফিকপুর":["৫ নং ওয়ার্ড","৬ নং ওয়ার্ড","৭ নং ওয়ার্ড"],
@@ -183,26 +146,29 @@ const areas={
  "শিবপুর":["৯ নং ওয়ার্ড"]
 };
 
+const statuses=["নতুন","অর্ডার গ্রহণ করা হয়েছে","বাজার করা হচ্ছে","ডেলিভারি সম্পন্ন","বাতিল"];
+
 $("area").addEventListener("change",()=>{
  const ward=$("ward");
  ward.innerHTML='<option value="">ওয়ার্ড বাছুন</option>';
-
- (areas[$("area").value]||[]).forEach(w=>{
-  ward.add(new Option(w,w));
- });
+ (areas[$("area").value]||[]).forEach(w=>ward.add(new Option(w,w)));
 });
 
+function money(n){
+ return (Number(n)||0).toFixed(2)+" টাকা";
+}
 
 // কাস্টমারের অর্ডার
 
 $("orderForm").addEventListener("submit",async e=>{
  e.preventDefault();
-
  const btn=$("orderBtn");
  btn.disabled=true;
  $("msg").textContent="অর্ডার পাঠানো হচ্ছে...";
 
  try{
+  const token=crypto.randomUUID();
+  const orderNumber="PSH-"+crypto.randomUUID().slice(0,8).toUpperCase();
 
   await addDoc(collection(db,"orders"),{
    customerName:$("name").value.trim(),
@@ -213,10 +179,26 @@ $("orderForm").addEventListener("submit",async e=>{
    items:$("items").value.trim(),
    delivery:$("delivery").value,
    status:"নতুন",
+   trackingToken:token,
+   orderNumber:orderNumber,
    createdAt:serverTimestamp()
   });
 
-  $("msg").textContent="✅ অর্ডার পাঠানো হয়েছে। ধন্যবাদ!";
+  await setDoc(doc(db,"tracking",token),{
+   orderNumber:orderNumber,
+   status:"নতুন",
+   deliveryCharge:0,
+   goodsTotal:0,
+   billTotal:0,
+   updatedAt:serverTimestamp()
+  });
+
+  $("msg").innerHTML=
+   '<div class="note"><b>✅ আপনার অর্ডার গ্রহণ করা হয়েছে!</b><br>'+
+   'অর্ডার নম্বর: <b>'+orderNumber+'</b><br>'+
+   'ট্র্যাকিং কোড: <b>'+token+'</b><br>'+
+   '<p>এই ট্র্যাকিং কোডটি সংরক্ষণ করুন। পরে অর্ডারের অবস্থা ও বিল দেখতে পারবেন।</p></div>';
+
   $("orderForm").reset();
   $("ward").innerHTML='<option value="">আগে এলাকা বাছুন</option>';
 
@@ -228,87 +210,133 @@ $("orderForm").addEventListener("submit",async e=>{
  }
 });
 
+// কাস্টমার ট্র্যাকিং
 
-// Google অ্যাডমিন লগইন
+$("trackBtn").addEventListener("click",async()=>{
+ const token=$("trackCode").value.trim();
+ const result=$("trackResult");
+ const btn=$("trackBtn");
+
+ if(!token){
+  result.textContent="ট্র্যাকিং কোড লিখুন।";
+  return;
+ }
+
+ btn.disabled=true;
+ result.textContent="খোঁজা হচ্ছে...";
+
+ try{
+  const snap=await getDoc(doc(db,"tracking",token));
+
+  if(!snap.exists()){
+   result.textContent="এই ট্র্যাকিং কোড পাওয়া যায়নি।";
+   return;
+  }
+
+  const d=snap.data();
+  result.replaceChildren();
+
+  const box=document.createElement("div");
+  box.className="order";
+
+  const h=document.createElement("h3");
+  h.textContent="অর্ডার: "+d.orderNumber;
+  box.appendChild(h);
+
+  [
+   "অর্ডারের অবস্থা: "+d.status,
+   "বাজারের বিল: "+money(d.goodsTotal),
+   "ডেলিভারি চার্জ: "+money(d.deliveryCharge),
+   "সর্বমোট বিল: "+money(d.billTotal)
+  ].forEach(t=>{
+   const p=document.createElement("p");
+   p.textContent=t;
+   box.appendChild(p);
+  });
+
+  if(d.status==="নতুন" || d.status==="অর্ডার গ্রহণ করা হয়েছে"){
+   const cancel=document.createElement("button");
+   cancel.className="danger";
+   cancel.textContent="অর্ডার বাতিলের অনুরোধ";
+   cancel.addEventListener("click",async()=>{
+    cancel.disabled=true;
+    try{
+     await setDoc(doc(db,"cancelRequests",token),{
+      orderNumber:d.orderNumber,
+      message:"কাস্টমার অর্ডার বাতিল করতে চান",
+      createdAt:serverTimestamp()
+     });
+     cancel.textContent="বাতিলের অনুরোধ পাঠানো হয়েছে";
+    }catch(error){
+     alert("অনুরোধ পাঠানো যায়নি: "+error.message);
+     cancel.disabled=false;
+    }
+   });
+   box.appendChild(cancel);
+  }
+
+  result.appendChild(box);
+
+ }catch(error){
+  console.error(error);
+  result.textContent="তথ্য পাওয়া যায়নি: "+error.message;
+ }finally{
+  btn.disabled=false;
+ }
+});
+
+// অ্যাডমিন লগইন
 
 $("loginBtn").addEventListener("click",async()=>{
-
  const btn=$("loginBtn");
  btn.disabled=true;
  $("adminMsg").textContent="Google লগইন হচ্ছে...";
 
  try{
-
   await setPersistence(auth,browserLocalPersistence);
-
   const result=await signInWithPopup(auth,provider);
-  const user=result.user;
 
-  if(user.email!==ADMIN || !user.emailVerified){
-
-   $("adminMsg").textContent=
-   "এই Gmail অ্যাডমিন হিসেবে অনুমোদিত নয়।";
-
+  if(result.user.email!==ADMIN || !result.user.emailVerified){
+   $("adminMsg").textContent="এই Gmail অ্যাডমিন হিসেবে অনুমোদিত নয়।";
    await signOut(auth);
-   return;
+  }else{
+   $("adminMsg").textContent="অ্যাডমিন লগইন সফল হয়েছে!";
   }
-
-  $("adminMsg").textContent="অ্যাডমিন লগইন সফল হয়েছে!";
-
  }catch(error){
-
-  console.error("Login Error:",error);
-
-  $("adminMsg").textContent=
-  "লগইন সমস্যা: "+error.code+" - "+error.message;
-
+  $("adminMsg").textContent="লগইন সমস্যা: "+error.message;
  }finally{
   btn.disabled=false;
  }
-
 });
 
-
-// লগআউট
-
 $("logoutBtn").addEventListener("click",async()=>{
-
  try{
   await signOut(auth);
   $("adminMsg").textContent="লগআউট সম্পন্ন হয়েছে।";
  }catch(error){
-  $("adminMsg").textContent="লগআউট সমস্যা: "+error.message;
+  $("adminMsg").textContent=error.message;
  }
-
 });
 
-
-// অ্যাডমিন অর্ডার ড্যাশবোর্ড
+// অ্যাডমিন ড্যাশবোর্ড
 
 let stopOrdersListener=null;
 
 onAuthStateChanged(auth,user=>{
-
  if(stopOrdersListener){
   stopOrdersListener();
   stopOrdersListener=null;
  }
 
  if(user && user.email===ADMIN && user.emailVerified){
-
   $("loginBtn").classList.add("hidden");
   $("logoutBtn").classList.remove("hidden");
   $("dashboard").classList.remove("hidden");
-
   $("adminMsg").textContent="অ্যাডমিন লগইন সফল হয়েছে।";
 
-  const q=query(
-   collection(db,"orders"),
-   orderBy("createdAt","desc")
-  );
+  const q=query(collection(db,"orders"),orderBy("createdAt","desc"));
 
   stopOrdersListener=onSnapshot(q,snapshot=>{
-
    const list=$("ordersList");
    list.replaceChildren();
 
@@ -318,175 +346,131 @@ onAuthStateChanged(auth,user=>{
    }
 
    snapshot.forEach(orderDoc=>{
-
     const d=orderDoc.data();
     const id=orderDoc.id;
-
     const box=document.createElement("div");
     box.className="order";
 
     const heading=document.createElement("h3");
-    heading.textContent="অর্ডার: "+(d.customerName||"");
+    heading.textContent="অর্ডার "+(d.orderNumber||"");
     box.appendChild(heading);
 
     [
+     "নাম: "+(d.customerName||""),
      "মোবাইল: "+(d.phone||""),
      "এলাকা: "+(d.area||"")+" | "+(d.ward||""),
      "ঠিকানা: "+(d.address||""),
      "বাজার: "+(d.items||""),
      "ডেলিভারি সময়: "+(d.delivery||""),
-     "স্ট্যাটাস: "+(d.status||"")
+     "ট্র্যাকিং কোড: "+(d.trackingToken||"")
     ].forEach(t=>{
      const p=document.createElement("p");
      p.textContent=t;
      box.appendChild(p);
     });
 
-
-    function addMoneyField(labelText,value){
-
+    function field(labelText,value){
      const label=document.createElement("label");
      label.textContent=labelText;
-
      const input=document.createElement("input");
      input.type="number";
      input.min="0";
      input.step="0.01";
-     input.value=value??"";
-
+     input.value=value??0;
      box.appendChild(label);
      box.appendChild(input);
-
      return input;
     }
 
+    const purchase=field("বাজার কেনার প্রকৃত খরচ",d.purchaseCost);
+    const deliveryCost=field("আপনার প্রকৃত ডেলিভারি খরচ",d.deliveryCost);
+    const goods=field("কাস্টমারের বাজারের বিল",d.goodsTotal);
+    const charge=field("কাস্টমারের ডেলিভারি চার্জ",d.deliveryCharge);
 
-    const purchase=addMoneyField(
-     "বাজার কেনার খরচ (টাকা)",d.purchaseCost
-    );
-
-    const deliveryCost=addMoneyField(
-     "ডেলিভারি খরচ (টাকা)",d.deliveryCost
-    );
-
-    const customerTotal=addMoneyField(
-     "কাস্টমারের কাছ থেকে মোট টাকা (টাকা)",d.customerTotal
-    );
-
+    const bill=document.createElement("p");
     const profit=document.createElement("p");
-    profit.style.fontWeight="bold";
+    box.appendChild(bill);
     box.appendChild(profit);
 
-
-    function calculateProfit(){
-
-     const result=
-     (Number(customerTotal.value)||0)
-     -(Number(purchase.value)||0)
-     -(Number(deliveryCost.value)||0);
-
-     profit.textContent="লাভ: "+result.toFixed(2)+" টাকা";
+    function calculate(){
+     const total=(Number(goods.value)||0)+(Number(charge.value)||0);
+     const gain=total-(Number(purchase.value)||0)-(Number(deliveryCost.value)||0);
+     bill.textContent="কাস্টমারের মোট বিল: "+money(total);
+     profit.textContent="আপনার লাভ: "+money(gain);
     }
 
-    [purchase,deliveryCost,customerTotal].forEach(input=>{
-     input.addEventListener("input",calculateProfit);
-    });
+    [purchase,deliveryCost,goods,charge].forEach(x=>x.addEventListener("input",calculate));
+    calculate();
 
-    calculateProfit();
+    const statusLabel=document.createElement("label");
+    statusLabel.textContent="অর্ডারের স্ট্যাটাস";
+    const status=document.createElement("select");
 
+    statuses.forEach(s=>status.add(new Option(s,s)));
+    status.value=statuses.includes(d.status)?d.status:"নতুন";
+    box.appendChild(statusLabel);
+    box.appendChild(status);
 
-    const saveButton=document.createElement("button");
-    saveButton.textContent="খরচ ও হিসাব সংরক্ষণ";
+    const save=document.createElement("button");
+    save.textContent="হিসাব ও স্ট্যাটাস সংরক্ষণ";
 
-    saveButton.addEventListener("click",async()=>{
-
-     saveButton.disabled=true;
-
+    save.addEventListener("click",async()=>{
+     save.disabled=true;
      try{
-
       const a=Number(purchase.value)||0;
       const b=Number(deliveryCost.value)||0;
-      const c=Number(customerTotal.value)||0;
+      const c=Number(goods.value)||0;
+      const dc=Number(charge.value)||0;
+      const total=c+dc;
+      const gain=total-a-b;
+      const newStatus=status.value;
 
       await updateDoc(doc(db,"orders",id),{
        purchaseCost:a,
        deliveryCost:b,
-       customerTotal:c,
-       profit:c-a-b
+       goodsTotal:c,
+       deliveryCharge:dc,
+       customerTotal:total,
+       profit:gain,
+       status:newStatus
       });
 
-      saveButton.textContent="✅ সংরক্ষিত";
+      await updateDoc(doc(db,"tracking",d.trackingToken),{
+       status:newStatus,
+       goodsTotal:c,
+       deliveryCharge:dc,
+       billTotal:total,
+       updatedAt:serverTimestamp()
+      });
 
+      save.textContent="✅ সংরক্ষিত";
      }catch(error){
-
       console.error(error);
       alert("সংরক্ষণ করা যায়নি: "+error.message);
-      saveButton.textContent="খরচ ও হিসাব সংরক্ষণ";
-
+      save.textContent="হিসাব ও স্ট্যাটাস সংরক্ষণ";
      }finally{
-      saveButton.disabled=false;
+      save.disabled=false;
      }
-
     });
 
-    box.appendChild(saveButton);
-
-
-    const deliveredButton=document.createElement("button");
-    deliveredButton.textContent="ডেলিভারি সম্পন্ন করুন";
-
-    deliveredButton.addEventListener("click",async()=>{
-
-     deliveredButton.disabled=true;
-
-     try{
-
-      await updateDoc(doc(db,"orders",id),{
-       status:"ডেলিভারি সম্পন্ন"
-      });
-
-     }catch(error){
-
-      alert("স্ট্যাটাস পরিবর্তন করা যায়নি: "+error.message);
-
-     }finally{
-      deliveredButton.disabled=false;
-     }
-
-    });
-
-    box.appendChild(deliveredButton);
+    box.appendChild(save);
     list.appendChild(box);
-
    });
-
   },error=>{
-
-   console.error(error);
-   $("ordersList").textContent=
-   "অর্ডার লোড করা যায়নি: "+error.message;
-
+   $("ordersList").textContent="অর্ডার লোড করা যায়নি: "+error.message;
   });
 
  }else{
-
   $("loginBtn").classList.remove("hidden");
   $("logoutBtn").classList.add("hidden");
   $("dashboard").classList.add("hidden");
 
   if(user){
-
-   $("adminMsg").textContent=
-   "এই Google অ্যাকাউন্টটি অ্যাডমিন নয়।";
-
+   $("adminMsg").textContent="এই Google অ্যাকাউন্টটি অ্যাডমিন নয়।";
    signOut(auth);
   }
-
  }
-
 });
-
 </script>
-
 </body>
 </html>
